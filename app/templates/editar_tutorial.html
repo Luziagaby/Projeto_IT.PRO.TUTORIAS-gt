@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<h1 class="titulo-pagina mb-4">Editar Tutorial</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="painel">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                {{ form.titulo.label(class="form-label") }}
+                {{ form.titulo(class="form-control") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.descricao.label(class="form-label") }}
+                {{ form.descricao(class="form-control", rows=4) }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.categoria.label(class="form-label") }}
+                    {{ form.categoria(class="form-select") }}
+                    {% if form.categoria.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for erro in form.categoria.errors %}{{ erro }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.subcategoria.label(class="form-label") }}
+                    {{ form.subcategoria(class="form-select") }}
+                    {% if form.subcategoria.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for erro in form.subcategoria.errors %}{{ erro }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.autor.label(class="form-label") }}
+                    {{ form.autor(class="form-control") }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.data.label(class="form-label") }}
+                    {{ form.data(class="form-control", type="date") }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                {{ form.versao.label(class="form-label") }}
+                {{ form.versao(class="form-control") }}
+            </div>
+
+            <div class="mb-4">
+                {{ form.link_video.label(class="form-label") }}
+                {{ form.link_video(class="form-control") }}
+            </div>
+
+            <div>
+                {{ form.submit(class="btn btn-success") }}
+                <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Voltar</a>
+            </div>
+        </form>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="mapa-categorias">{{ menu_categorias|tojson }}</script>
+<script src="{{ url_for('static', filename='form_categorias.js') }}"></script>
+{% endblock %}

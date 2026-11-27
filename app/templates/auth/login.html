@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="painel p-4">
+            <h1 class="titulo-pagina mb-2">Entrar na plataforma</h1>
+            <p class="text-muted">O acesso é necessário somente para quem vai cadastrar ou administrar tutoriais.</p>
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label") }}
+                    {{ form.email(class="form-control", autocomplete="email", placeholder="seuemail@exemplo.com") }}
+                    {% for erro in form.email.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.senha.label(class="form-label") }}
+                    {{ form.senha(class="form-control", autocomplete="current-password") }}
+                    {% for erro in form.senha.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+                </div>
+                {{ form.submit(class="btn btn-primary w-100") }}
+            </form>
+            <p class="mt-3 mb-0 text-center">Ainda não tem conta? <a href="{{ url_for('auth.cadastro') }}">Cadastre-se como colaborador</a>.</p>
+            <p class="mt-2 mb-0 text-center"><a href="{{ url_for('main.index') }}">Voltar aos tutoriais sem fazer login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<div class="layout-com-sidebar">
+
+    {% include "_sidebar.html" %}
+
+    <main>
+        <header class="cabecalho">
+            <div>
+                <h1 class="titulo-pagina">Resultado da pesquisa</h1>
+                {% if termo %}
+                <p class="subtitulo">
+                    Termo: <strong>{{ termo }}</strong> — {{ tutoriais|length }} resultado{{ '' if tutoriais|length == 1 else 's' }}
+                </p>
+                {% endif %}
+            </div>
+
+            <form action="{{ url_for('main.pesquisar') }}" method="get" class="busca">
+                <input type="text" name="q" value="{{ termo }}" class="form-control" placeholder="Buscar por título, categoria ou autor">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </form>
+        </header>
+
+        {% if tutoriais %}
+        <div class="painel">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Categoria</th>
+                            <th>Autor</th>
+                            <th>Data</th>
+                            <th>Versão</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for tutorial in tutoriais %}
+                        <tr>
+                            <td>{{ tutorial.titulo }}</td>
+                            <td>
+                                <span class="tag">{{ tutorial.categoria }}</span>
+                                {% if tutorial.subcategoria %}<span class="tag tag-sub">{{ tutorial.subcategoria }}</span>{% endif %}
+                            </td>
+                            <td>{{ tutorial.autor }}</td>
+                            <td>{{ tutorial.data.strftime('%d/%m/%Y') if tutorial.data else '—' }}</td>
+                            <td>{{ tutorial.versao or '—' }}</td>
+                            <td class="text-nowrap">
+                                <a href="{{ tutorial.link_video }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Ver</a>
+                                {% if usuario_logado %}
+                                    <a href="{{ url_for('main.editar', tutorial_id=tutorial.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                    <form method="POST" action="{{ url_for('main.excluir', tutorial_id=tutorial.id) }}" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este tutorial?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="vazio">Nenhum tutorial encontrado com esse termo.</div>
+        {% endif %}
+
+        <p class="mt-4">
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">← Voltar para a lista completa</a>
+        </p>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+
+{% set cat_ativa = request.args.get('categoria') %}
+{% set sub_ativa = request.args.get('subcategoria') %}
+
+<aside class="sidebar" id="sidebar" aria-label="Categorias de tutoriais">
+
+    <a class="sidebar-raiz {{ 'ativa' if not cat_ativa }}" href="{{ url_for('main.index') }}">
+        <span class="sidebar-raiz-icone" aria-hidden="true">▶</span>
+        <span>Tutoriais</span>
+    </a>
+
+    <nav class="sidebar-arvore" aria-label="Categorias">
+        <ul class="sidebar-lista">
+            {% for categoria, subcategorias in menu_categorias.items() %}
+            {% set aberta = (cat_ativa == categoria) %}
+
+            <li class="sidebar-item" data-texto="{{ categoria|lower }}">
+                <div class="sidebar-linha">
+                    <a href="{{ url_for('main.index', categoria=categoria) }}"
+                       class="sidebar-categoria {{ 'ativa' if (aberta and not sub_ativa) }}">
+                        {{ categoria }}
+                    </a>
+                    {% if subcategorias %}
+                    <button type="button" class="sidebar-toggle"
+                            aria-expanded="{{ 'true' if aberta else 'false' }}"
+                            aria-controls="sub-{{ loop.index }}"
+                            aria-label="Mostrar subcategorias de {{ categoria }}">
+                        <span class="sidebar-seta" aria-hidden="true"></span>
+                    </button>
+                    {% endif %}
+                </div>
+
+                {% if subcategorias %}
+                <ul class="sidebar-sublista" id="sub-{{ loop.index }}" {% if not aberta %}hidden{% endif %}>
+                    {% for sub in subcategorias %}
+                    <li class="sidebar-subitem" data-texto="{{ sub|lower }}">
+                        <a href="{{ url_for('main.index', categoria=categoria, subcategoria=sub) }}"
+                           class="sidebar-link {{ 'ativa' if (aberta and sub_ativa == sub) }}">
+                            {{ sub }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+    <div class="sidebar-filtro">
+        <input type="search" id="sidebar-filtro" placeholder="Filtrar texto"
+               aria-label="Filtrar categorias" autocomplete="off">
+    </div>
+</aside>
+
