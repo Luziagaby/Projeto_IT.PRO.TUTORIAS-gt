@@ -9,7 +9,6 @@ bp = Blueprint('main', __name__)
 
 @bp.app_context_processor
 def injetar_menu_categorias():
-    print('jkhgjhg')
     return {'menu_categorias': CATEGORIAS}
 
 
