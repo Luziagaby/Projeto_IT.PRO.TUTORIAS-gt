@@ -1,9 +1,9 @@
 import json
-from urllib.error import URLError
+from http.client import HTTPException
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from app import app
+from flask import current_app
 
 
 class SuapAuthenticationService:
@@ -11,11 +11,11 @@ class SuapAuthenticationService:
     def authorization_url(state, redirect_uri):
         params = urlencode({
             'response_type': 'code',
-            'client_id': app.config['SUAP_CLIENT_ID'],
+            'client_id': current_app.config['SUAP_CLIENT_ID'],
             'redirect_uri': redirect_uri,
             'state': state,
         })
-        return f"{app.config['SUAP_URL']}/o/authorize/?{params}"
+        return f"{current_app.config['SUAP_URL']}/o/authorize/?{params}"
 
     @staticmethod
     def exchange_code(code, redirect_uri):
@@ -23,30 +23,31 @@ class SuapAuthenticationService:
             'grant_type': 'authorization_code',
             'code': code,
             'redirect_uri': redirect_uri,
-            'client_id': app.config['SUAP_CLIENT_ID'],
-            'client_secret': app.config['SUAP_CLIENT_SECRET'],
+            'client_id': current_app.config['SUAP_CLIENT_ID'],
+            'client_secret': current_app.config['SUAP_CLIENT_SECRET'],
         }).encode()
-        try:
-            with urlopen(Request(
-                f"{app.config['SUAP_URL']}/o/token/",
-                data=data,
-                headers={'Content-Type': 'application/x-www-form-urlencoded'},
-            )) as response:
-                return json.load(response)
-        except URLError:
-            return None
+        return SuapAuthenticationService._requisitar(Request(
+            f"{current_app.config['SUAP_URL']}/o/token/",
+            data=data,
+            headers={'Content-Type': 'application/x-www-form-urlencoded'},
+        ))
 
     @staticmethod
     def meus_dados(access_token):
-        request = Request(
-            f"{app.config['SUAP_URL']}/api/rh/meus-dados/",
+        return SuapAuthenticationService._requisitar(Request(
+            f"{current_app.config['SUAP_URL']}/api/rh/meus-dados/",
             headers={
                 'Authorization': f'Bearer {access_token}',
                 'Accept': 'application/json',
             },
-        )
+        ))
+
+    @staticmethod
+    def _requisitar(requisicao):
+        """Retorna o JSON da resposta como dicionário, ou None em caso de falha."""
         try:
-            with urlopen(request) as response:
-                return json.load(response)
-        except URLError:
+            with urlopen(requisicao, timeout=15) as response:
+                dados = json.load(response)
+        except (OSError, HTTPException, ValueError):
             return None
+        return dados if isinstance(dados, dict) else None

@@ -30,7 +30,10 @@
             <div class="col-12 col-md-6 col-xxl-4">
                 <article class="video-card">
                     <div class="ratio ratio-16x9">
-                        <iframe src="{{ tutorial.get_embed_url() }}" title="{{ tutorial.titulo }}" loading="lazy"
+                        {% set embed = tutorial.get_embed_url() %}
+                        <iframe src="{{ embed ~ '?enablejsapi=1' if embed else '' }}"
+                                {% if embed %}data-contar="{{ url_for('main.registrar_visualizacao', tutorial_id=tutorial.id) }}"{% endif %}
+                                title="{{ tutorial.titulo }}" loading="lazy"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                 allowfullscreen></iframe>
                     </div>
@@ -48,10 +51,12 @@
                             <span><b>Autor</b> {{ tutorial.autor }}</span>
                             <span><b>Data</b> {{ tutorial.data.strftime('%d/%m/%Y') if tutorial.data else '—' }}</span>
                             <span><b>Versão</b> {{ tutorial.versao or '—' }}</span>
+                            {% if usuario_logado %}<span><b>Visualizações</b> {{ visualizacoes.get(tutorial.id, 0) }}</span>{% endif %}
                         </div>
 
                         <div class="video-acoes">
-                            <a href="{{ tutorial.link_video }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Assistir no YouTube</a>
+                            <a href="{{ tutorial.link_video }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary"
+                               data-contar="{{ url_for('main.registrar_visualizacao', tutorial_id=tutorial.id) }}">Assistir no YouTube</a>
                             {% if usuario_logado %}
                                 <a href="{{ url_for('main.editar', tutorial_id=tutorial.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
                                 <form method="POST" action="{{ url_for('main.excluir', tutorial_id=tutorial.id) }}" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este tutorial?')">
@@ -80,4 +85,9 @@
         </div>
     </main>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='visualizacoes.js') }}"
+        data-csrf="{{ csrf_token() }}" id="script-visualizacoes"></script>
 {% endblock %}
