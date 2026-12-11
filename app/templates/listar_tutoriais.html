@@ -33,7 +33,7 @@
                             <th>Autor</th>
                             <th>Data</th>
                             <th>Versão</th>
-                            {% if usuario_logado %}<th>Visualizações</th>{% endif %}
+                            <th>Visualizações</th>
                             <th>Ações</th>
                         </tr>
                     </thead>
@@ -48,12 +48,14 @@
                             <td>{{ tutorial.autor }}</td>
                             <td>{{ tutorial.data.strftime('%d/%m/%Y') if tutorial.data else '—' }}</td>
                             <td>{{ tutorial.versao or '—' }}</td>
-                            {% if usuario_logado %}<td>{{ visualizacoes.get(tutorial.id, 0) }}</td>{% endif %}
+                            <td>{{ visualizacoes.get(tutorial.id, 0) }}</td>
                             <td class="text-nowrap">
                                 <a href="{{ tutorial.link_video }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary"
                                    data-contar="{{ url_for('main.registrar_visualizacao', tutorial_id=tutorial.id) }}">Ver</a>
-                                {% if usuario_logado %}
+                                {% if tutorial.id in pode_editar %}
                                     <a href="{{ url_for('main.editar', tutorial_id=tutorial.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                {% endif %}
+                                {% if tutorial.id in pode_excluir %}
                                     <form method="POST" action="{{ url_for('main.excluir', tutorial_id=tutorial.id) }}" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este tutorial?')">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>

@@ -22,7 +22,8 @@
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 {% if usuario_logado %}
                     <span class="text-white small">Olá, {{ usuario_logado.nome }}</span>
-                    <a class="btn-novo" href="{{ url_for('main.cadastrar') }}">Novo vídeo +</a>
+                    {% if e_admin %}<a class="btn btn-outline-light btn-sm" href="{{ url_for('main.admin_usuarios') }}">Administração</a>{% endif %}
+                    {% if pode_cadastrar %}<a class="btn-novo" href="{{ url_for('main.cadastrar') }}">Novo vídeo +</a>{% endif %}
                     <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-outline-light btn-sm">Sair</button>

@@ -8,6 +8,7 @@ from app import db
 from app.forms.login_form import LoginForm
 from app.forms.registro_form import RegistroForm
 from app.models.user import User
+from app.services.permissao_service import PermissaoService
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -45,7 +46,12 @@ def _destino_seguro(destino):
 
 @bp.app_context_processor
 def injetar_usuario():
-    return {'usuario_logado': usuario_atual()}
+    usuario = usuario_atual()
+    return {
+        'usuario_logado': usuario,
+        'e_admin': PermissaoService.e_admin(usuario),
+        'pode_cadastrar': PermissaoService.pode_cadastrar(usuario),
+    }
 
 
 @bp.route('/cadastro', methods=['GET', 'POST'])
@@ -55,6 +61,9 @@ def cadastro():
     form = RegistroForm()
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
+        if PermissaoService.email_e_admin(email):
+            flash('Este e-mail é de administrador e não pode ser cadastrado aqui. Entre pelo SUAP.', 'aviso')
+            return render_template('auth/cadastro.html', form=form)
         existente = User.query.filter(func.lower(User.email) == email).first()
         if existente:
             flash('Já existe uma conta cadastrada com esse e-mail.', 'aviso')
@@ -65,7 +74,7 @@ def cadastro():
         db.session.commit()
         session.clear()
         session['usuario_id'] = usuario.id
-        flash('Conta criada com sucesso! Você já pode cadastrar tutoriais.', 'sucesso')
+        flash('Conta criada com sucesso! Peça a um administrador a permissão para cadastrar tutoriais.', 'sucesso')
         return redirect(url_for('main.index'))
     return render_template('auth/cadastro.html', form=form)
 
@@ -78,6 +87,9 @@ def login():
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
         usuario = User.query.filter(func.lower(User.email) == email).first()
+        if usuario and PermissaoService.e_admin(usuario):
+            flash('Administradores entram somente pelo botão "Entrar com SUAP".', 'aviso')
+            return render_template('auth/login.html', form=form)
         if usuario and usuario.ativo and usuario.verificar_senha(form.senha.data):
             session.clear()
             session['usuario_id'] = usuario.id

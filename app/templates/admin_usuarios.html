@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="painel p-4">
+    <h1 class="titulo-pagina mb-2">Usuários do site</h1>
+    <p class="text-muted">
+        Defina o que cada pessoa pode fazer. <b>Editar</b> e <b>Excluir</b> valem apenas para os vídeos
+        que a própria pessoa cadastrou. Administradores podem tudo, em qualquer vídeo.
+    </p>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Nome</th><th>E-mail</th><th>Perfil</th>
+                    <th class="text-center">Cadastrar</th><th class="text-center">Editar</th><th class="text-center">Excluir</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for u in usuarios %}
+                {% set minhas = funcoes.get(u.id, []) %}
+                <tr>
+                    <td>{{ u.nome }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ 'Administrador' if u.id in admins else 'Colaborador' }}</td>
+                    {% if u.id in admins %}
+                        <td class="text-center" colspan="3">Todas as funções</td>
+                        <td></td>
+                    {% else %}
+                    {% for f in ['cadastrar', 'editar', 'excluir'] %}
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input" name="funcoes" value="{{ f }}"
+                                   form="f{{ u.id }}" aria-label="{{ f }} — {{ u.nome }}" {% if f in minhas %}checked{% endif %}>
+                        </td>
+                    {% endfor %}
+                    <td class="text-end"><button type="submit" form="f{{ u.id }}" class="btn btn-sm btn-primary">Salvar</button></td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {# Formulários fora da tabela (um <form> não pode ficar dentro de <tr>); os campos se ligam a eles pelo atributo form. #}
+    {% for u in usuarios if u.id not in admins %}
+    <form method="POST" action="{{ url_for('main.admin_funcoes', usuario_id=u.id) }}" id="f{{ u.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">← Voltar aos tutoriais</a>
+</div>
+{% endblock %}

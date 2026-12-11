@@ -28,6 +28,11 @@ class VisualizacaoService:
             )
 
     @staticmethod
+    def remover(tutorial_id):
+        with closing(VisualizacaoService._conectar()) as conexao, conexao:
+            conexao.execute('DELETE FROM visualizacoes WHERE tutorial_id = ?', (tutorial_id,))
+
+    @staticmethod
     def totais():
         with closing(VisualizacaoService._conectar()) as conexao:
             return dict(conexao.execute('SELECT tutorial_id, total FROM visualizacoes'))

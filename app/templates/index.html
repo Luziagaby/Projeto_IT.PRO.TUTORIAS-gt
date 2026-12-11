@@ -25,6 +25,23 @@
             </form>
         </header>
 
+        <div class="d-flex justify-content-end mb-3">
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    Ordenar por: {{ ordenacoes[ordem] }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% for chave, rotulo in ordenacoes.items() %}
+                    <li>
+                        <a class="dropdown-item {{ 'active' if chave == ordem }}"
+                           href="{{ url_for('main.index', categoria=cat, subcategoria=sub, ordem=chave) }}">{{ rotulo }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
         <div class="row g-4">
             {% for tutorial in tutoriais %}
             <div class="col-12 col-md-6 col-xxl-4">
@@ -42,6 +59,26 @@
                         <div class="video-tags">
                             <span class="tag">{{ tutorial.categoria }}</span>
                             {% if tutorial.subcategoria %}<span class="tag tag-sub">{{ tutorial.subcategoria }}</span>{% endif %}
+                            <div class="dropdown ms-auto">
+                                <button type="button" class="btn-info-video" data-bs-toggle="dropdown"
+                                        aria-expanded="false" aria-label="Informações do vídeo" title="Informações">i</button>
+                                <div class="dropdown-menu dropdown-menu-end info-video">
+                                    <dl class="mb-0">
+                                        <dt>Cadastrado por</dt>
+                                        <dd>{{ cadastrado_por.get(tutorial.id) or 'Não registrado' }}</dd>
+                                        <dt>Data de cadastro</dt>
+                                        <dd>{{ (tutorial.data_cadastro|horario_local).strftime('%d/%m/%Y') }}</dd>
+                                        <dt>Hora</dt>
+                                        <dd>{{ (tutorial.data_cadastro|horario_local).strftime('%H:%M') }}</dd>
+                                        <dt>Autor do vídeo</dt>
+                                        <dd>{{ tutorial.autor }}</dd>
+                                        <dt>Categoria</dt>
+                                        <dd>{{ tutorial.categoria }}{% if tutorial.subcategoria %} › {{ tutorial.subcategoria }}{% endif %}</dd>
+                                        <dt>Visualizações</dt>
+                                        <dd class="mb-0">{{ visualizacoes.get(tutorial.id, 0) }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
                         </div>
 
                         <h2 class="video-titulo">{{ tutorial.titulo }}</h2>
@@ -51,14 +88,16 @@
                             <span><b>Autor</b> {{ tutorial.autor }}</span>
                             <span><b>Data</b> {{ tutorial.data.strftime('%d/%m/%Y') if tutorial.data else '—' }}</span>
                             <span><b>Versão</b> {{ tutorial.versao or '—' }}</span>
-                            {% if usuario_logado %}<span><b>Visualizações</b> {{ visualizacoes.get(tutorial.id, 0) }}</span>{% endif %}
+                            <span><b>Visualizações</b> {{ visualizacoes.get(tutorial.id, 0) }}</span>
                         </div>
 
                         <div class="video-acoes">
                             <a href="{{ tutorial.link_video }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary"
                                data-contar="{{ url_for('main.registrar_visualizacao', tutorial_id=tutorial.id) }}">Assistir no YouTube</a>
-                            {% if usuario_logado %}
+                            {% if tutorial.id in pode_editar %}
                                 <a href="{{ url_for('main.editar', tutorial_id=tutorial.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            {% endif %}
+                            {% if tutorial.id in pode_excluir %}
                                 <form method="POST" action="{{ url_for('main.excluir', tutorial_id=tutorial.id) }}" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este tutorial?')">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
@@ -74,8 +113,9 @@
                     <p class="mb-2">
                         {% if cat %}Nenhum vídeo nesta categoria ainda.{% else %}Nenhum vídeo cadastrado ainda.{% endif %}
                     </p>
-                    {% if usuario_logado %}
+                    {% if pode_cadastrar %}
                         <a href="{{ url_for('main.cadastrar') }}" class="btn btn-primary btn-sm">Adicionar o primeiro vídeo</a>
+                    {% elif usuario_logado %}
                     {% else %}
                         <a href="{{ url_for('auth.cadastro') }}" class="btn btn-primary btn-sm">Quero colaborar e adicionar um vídeo</a>
                     {% endif %}
