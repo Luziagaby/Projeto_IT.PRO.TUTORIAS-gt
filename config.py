@@ -1,5 +1,6 @@
 import os
 from urllib.parse import quote_plus
+import certifi
 
 # Lê o arquivo .env da raiz do projeto (requer python-dotenv).
 try:
@@ -23,6 +24,10 @@ class Config:
         f'@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4'
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {"connect_args": {"ssl": {"ca": certifi.where()}}}
+        if os.environ.get('DB_SSL') == '1' else {}
+    )
     WTF_CSRF_TIME_LIMIT = 3600
 
     # Login com SUAP (OAuth 2.0)
