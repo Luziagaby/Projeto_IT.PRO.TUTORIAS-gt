@@ -29,4 +29,3 @@ class Config:
     SUAP_URL = os.environ.get('SUAP_URL', 'https://suap.ifrn.edu.br').rstrip('/')
     SUAP_CLIENT_ID = os.environ.get('SUAP_CLIENT_ID', '')
     SUAP_CLIENT_SECRET = os.environ.get('SUAP_CLIENT_SECRET', '')
-
