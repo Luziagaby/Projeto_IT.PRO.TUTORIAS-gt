@@ -1,6 +1,5 @@
 import os
 from urllib.parse import quote_plus
-import certifi
 
 # Lê o arquivo .env da raiz do projeto (requer python-dotenv).
 try:
@@ -24,13 +23,10 @@ class Config:
         f'@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4'
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = (
-        {"connect_args": {"ssl": {"ca": certifi.where()}}}
-        if os.environ.get('DB_SSL') == '1' else {}
-    )
     WTF_CSRF_TIME_LIMIT = 3600
 
     # Login com SUAP (OAuth 2.0)
     SUAP_URL = os.environ.get('SUAP_URL', 'https://suap.ifrn.edu.br').rstrip('/')
     SUAP_CLIENT_ID = os.environ.get('SUAP_CLIENT_ID', '')
     SUAP_CLIENT_SECRET = os.environ.get('SUAP_CLIENT_SECRET', '')
+
