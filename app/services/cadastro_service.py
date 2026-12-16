@@ -1,37 +1,28 @@
-import sqlite3
-from contextlib import closing
+from sqlalchemy import delete, select
 
-from app.services.visualizacao_service import VisualizacaoService
+from app import db
+from app.models.cadastro import Cadastro
 
 
 class CadastroService:
-    """Guarda quem cadastrou cada tutorial, no mesmo arquivo SQLite das visualizações
-    (instance/visualizacoes.db). A tabela tutoriais do MySQL não é alterada."""
-
-    @staticmethod
-    def _conectar():
-        conexao = VisualizacaoService._conectar()
-        conexao.execute(
-            'CREATE TABLE IF NOT EXISTS cadastros '
-            '(tutorial_id INTEGER PRIMARY KEY, usuario_id INTEGER NOT NULL)'
-        )
-        return conexao
+    """Guarda quem cadastrou cada tutorial (tabela cadastros, via SQLAlchemy)."""
 
     @staticmethod
     def registrar(tutorial_id, usuario_id):
-        with closing(CadastroService._conectar()) as conexao, conexao:
-            conexao.execute(
-                'INSERT OR REPLACE INTO cadastros (tutorial_id, usuario_id) VALUES (?, ?)',
-                (tutorial_id, usuario_id),
-            )
+        cadastro = db.session.get(Cadastro, tutorial_id)
+        if cadastro is None:
+            db.session.add(Cadastro(tutorial_id=tutorial_id, usuario_id=usuario_id))
+        else:
+            cadastro.usuario_id = usuario_id
+        db.session.commit()
 
     @staticmethod
     def donos():
         """{tutorial_id: usuario_id}. Tutoriais antigos não aparecem aqui."""
-        with closing(CadastroService._conectar()) as conexao:
-            return dict(conexao.execute('SELECT tutorial_id, usuario_id FROM cadastros'))
+        linhas = db.session.execute(select(Cadastro.tutorial_id, Cadastro.usuario_id))
+        return {tutorial_id: usuario_id for tutorial_id, usuario_id in linhas}
 
     @staticmethod
     def remover(tutorial_id):
-        with closing(CadastroService._conectar()) as conexao, conexao:
-            conexao.execute('DELETE FROM cadastros WHERE tutorial_id = ?', (tutorial_id,))
+        db.session.execute(delete(Cadastro).where(Cadastro.tutorial_id == tutorial_id))
+        db.session.commit()
