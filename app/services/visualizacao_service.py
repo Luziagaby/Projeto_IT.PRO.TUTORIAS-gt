@@ -1,38 +1,41 @@
-import os
-import sqlite3
-from contextlib import closing
+from sqlalchemy import delete, select, update
+from sqlalchemy.exc import IntegrityError
 
-from flask import current_app
+from app import db
+from app.models.visualizacao import Visualizacao
 
 
 class VisualizacaoService:
-    """Contagem interna em instance/visualizacoes.db (SQLite), sem alterar o MySQL."""
-
-    @staticmethod
-    def _conectar():
-        os.makedirs(current_app.instance_path, exist_ok=True)
-        conexao = sqlite3.connect(os.path.join(current_app.instance_path, 'visualizacoes.db'))
-        conexao.execute(
-            'CREATE TABLE IF NOT EXISTS visualizacoes '
-            '(tutorial_id INTEGER PRIMARY KEY, total INTEGER NOT NULL)'
-        )
-        return conexao
+    """Contagem de visualizações por tutorial, via SQLAlchemy (tabela visualizacoes)."""
 
     @staticmethod
     def registrar(tutorial_id):
-        with closing(VisualizacaoService._conectar()) as conexao, conexao:
-            conexao.execute(
-                'INSERT INTO visualizacoes (tutorial_id, total) VALUES (?, 1) '
-                'ON CONFLICT(tutorial_id) DO UPDATE SET total = total + 1',
-                (tutorial_id,),
-            )
+        # Incremento atômico no banco (evita perder contagens em acessos simultâneos).
+        resultado = db.session.execute(
+            update(Visualizacao)
+            .where(Visualizacao.tutorial_id == tutorial_id)
+            .values(total=Visualizacao.total + 1)
+        )
+        if resultado.rowcount == 0:
+            try:
+                db.session.add(Visualizacao(tutorial_id=tutorial_id, total=1))
+                db.session.flush()
+            except IntegrityError:
+                # Outra requisição criou a linha primeiro: apenas incrementa.
+                db.session.rollback()
+                db.session.execute(
+                    update(Visualizacao)
+                    .where(Visualizacao.tutorial_id == tutorial_id)
+                    .values(total=Visualizacao.total + 1)
+                )
+        db.session.commit()
 
     @staticmethod
     def remover(tutorial_id):
-        with closing(VisualizacaoService._conectar()) as conexao, conexao:
-            conexao.execute('DELETE FROM visualizacoes WHERE tutorial_id = ?', (tutorial_id,))
+        db.session.execute(delete(Visualizacao).where(Visualizacao.tutorial_id == tutorial_id))
+        db.session.commit()
 
     @staticmethod
     def totais():
-        with closing(VisualizacaoService._conectar()) as conexao:
-            return dict(conexao.execute('SELECT tutorial_id, total FROM visualizacoes'))
+        linhas = db.session.execute(select(Visualizacao.tutorial_id, Visualizacao.total))
+        return {tutorial_id: total for tutorial_id, total in linhas}
