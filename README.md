@@ -21,7 +21,7 @@ Plataforma Flask para consulta e organização de tutoriais em vídeo sobre tecn
 2. Crie e ative um ambiente virtual:
 
    ```powershell
-   python -m venv venv
+   python -m venv venvpython -m venv venv
    .\venv\Scripts\activate
    ```
 

@@ -18,7 +18,7 @@ class Config:
     DB_HOST = os.environ.get('DB_HOST', 'localhost')
     DB_PORT = os.environ.get('DB_PORT', '3306')
 
-    SQLALCHEMY_DATABASE_URI = (
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URI") or (
         f'mysql+pymysql://{DB_USERNAME}:{quote_plus(DB_PASSWORD)}'
         f'@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4'
     )
